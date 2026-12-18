@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand questionnaire</title>
+<meta name="claude:search" content="An interactive brand discovery questionnaire for new branding clients, styled like an agency onboarding. The client moves one question at a time through chapters on purpose, audience, positioning, personality, look and feel, and project scope, using tap-to-pick chips, sliders and short answers. Black editorial design with a large serif, monospace labels, notched color tags, ASCII gradients and pixel icons. Ends with a brand snapshot and an Excel export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=EB+Garamond:wght@500&family=Bodoni+Moda:wght@500&family=Jost:wght@500&family=Alegreya+Sans:wght@500&family=Josefin+Slab:wght@600&family=Caveat:wght@600&family=Archivo+Black&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--s1:#121212;--s2:#1a1a1a;--line:#2b2b2b;--ink:#efeae0;--mute:#8f8a80;--or:#ff5a1f;--lime:#d7ff3c;--vio:#7c5cff;
+--serif:"Instrument Serif","Times New Roman",serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,sans-serif;
+--notch:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.px{shape-rendering:crispEdges;display:block}
+.app{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* top bar */
+header{padding:18px 0 0;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.top b{color:var(--ink);font-weight:600}
+.top .r{text-align:right}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.bars span{height:3px;background:var(--line);position:relative;overflow:hidden}
+.bars span i{position:absolute;inset:0;background:var(--or);transform-origin:left;transform:scaleX(0);transition:transform .35s ease}
+.bars span.done i{background:var(--ink)}
+@media(max-width:600px){.top{grid-template-columns:1fr auto}.top .c{display:none}}
+
+main{display:flex;align-items:center;padding:28px 0 32px}
+.card{width:100%;animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}.bars span i{transition:none}}
+
+/* type */
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;background:var(--lime);color:#0a0a0a;clip-path:var(--notch);font:600 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.tag svg{width:12px;height:12px;flex:none}
+.sub .icon{width:34px;height:34px}
+.tag.v{background:var(--vio);color:var(--ink)}
+.tag.o{background:var(--or);color:#0a0a0a}
+.tag.c{background:var(--ink);color:#0a0a0a}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(46px,8vw,96px);line-height:.95}
+h2{font-size:clamp(34px,5.4vw,60px);line-height:1}
+h1 em,h2 em{font-style:italic;color:var(--or)}
+.hint{color:var(--mute);margin:14px 0 26px;max-width:58ch;font-size:16px}
+.lead{font-size:19px;color:#cfc9bd;max-width:52ch;margin:22px 0 0}
+.icon{width:56px;height:56px;flex:none}
+
+/* ascii gradient */
+.ascii{margin:0;font:500 12px/1.05 var(--mono);white-space:pre;overflow:hidden;user-select:none;background:linear-gradient(100deg,var(--or) 0%,#ff9a5a 30%,var(--ink) 55%,var(--vio) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ascii.band{height:132px;margin:0 0 26px}
+.ascii.field{height:100%;min-height:260px}
+
+/* welcome + chapter intro */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:stretch}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .ascii.field{min-height:150px;height:150px}}
+.index{list-style:none;padding:0;margin:30px 0 0;border-top:1px solid var(--line)}
+.index li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.index li span:first-child,.index li span:last-child{font:500 12px/1 var(--mono);color:var(--mute)}
+.chap{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:end}
+.chap .num{font:400 clamp(110px,18vw,200px)/.8 var(--serif);color:var(--or)}
+.chap h1{padding-bottom:6px}
+@media(max-width:600px){.chap{grid-template-columns:1fr}}
+
+/* text bar: field with an orange enter key in the lower right corner */
+.bar{position:relative;background:var(--s1);border:1px solid var(--line);transition:border-color .2s}
+.bar:focus-within{border-color:var(--ink)}
+.bar input,.bar textarea{display:block;width:100%;background:none;border:0;outline:none;padding:20px 22px 66px;font-size:20px}
+.bar textarea{min-height:170px;resize:vertical;line-height:1.45}
+.bar ::placeholder{color:#5c5850}
+.bar .meta{position:absolute;left:22px;bottom:18px;font:500 11.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.enter{position:absolute;right:10px;bottom:10px}
+.key{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:0;background:var(--or);color:#0a0a0a;font:600 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;clip-path:var(--notch);transition:transform .1s,background .2s}
+.key:active{transform:scale(.97)}
+.key:hover{background:#ff7340}
+.key svg{width:18px;height:18px}
+.key.alt{background:var(--ink)}
+.key.alt:hover{background:#fff}
+.key.ghost{background:var(--s2);color:var(--ink)}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.fields label{display:grid;gap:8px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.fields input{width:100%;background:var(--s1);border:1px solid var(--line);padding:16px 18px;font:18px/1.3 var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);outline:none}
+.fields input:focus{border-color:var(--ink)}
+input[type=date]{color-scheme:dark}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--s1);padding:11px 16px;min-height:44px;font-size:16px;clip-path:var(--notch);transition:background .15s,border-color .15s,opacity .15s,color .15s}
+.chip:hover{border-color:#55524c;background:var(--s2)}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#0a0a0a;font-weight:500}
+.chips.full .chip[aria-pressed=false]{opacity:.3}
+.count{margin-top:16px;min-height:20px;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.count b{color:var(--lime);font-weight:600}
+
+/* option cards */
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.opt{position:relative;text-align:left;background:var(--s1);border:1px solid var(--line);padding:14px;display:grid;gap:8px;align-content:start;min-height:44px;transition:border-color .15s,background .15s,opacity .15s}
+.opt:hover{border-color:#55524c}
+.opt .n{font:500 11.5px/1 var(--mono);color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--or);background:#ff5a1f14}
+.opt[aria-pressed=true] .n{color:var(--or)}
+.opt[aria-pressed=true]::after{content:"Picked";position:absolute;top:10px;right:10px;padding:5px 8px;background:var(--or);color:#0a0a0a;font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;clip-path:var(--notch)}
+.grid.full .opt[aria-pressed=false]{opacity:.35}
+.opt b{font-weight:600;font-size:16px}
+.opt small{color:var(--mute);font-size:14px;line-height:1.35}
+.opt .art{height:96px;background:var(--s2);display:grid;place-items:center;overflow:hidden}
+.opt .art svg{width:100%;height:100%}
+.sw{display:flex;height:58px}
+.sw i{flex:1}
+.typeart{font-size:34px;line-height:1.1;padding:14px 12px;background:var(--s2);min-height:96px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.single .opt{padding:18px}
+.single .opt b{font:400 26px/1.05 var(--serif)}
+
+/* sliders */
+.sliders{display:grid;gap:8px}
+.sl{display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--line)}
+.sl .ends{display:flex;justify-content:space-between;gap:12px;font:400 24px/1.1 var(--serif)}
+.sl .ends span:last-child{text-align:right}
+.sl .read{font:500 11.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:center}
+.sl:not(.untouched) .read{color:var(--lime)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 10%),#3a3835}
+input[type=range]::-moz-range-track{height:2px;background:#3a3835}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;background:var(--or);margin-top:-10px;clip-path:var(--notch)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:0;background:var(--or)}
+.sl.untouched input[type=range]::-webkit-slider-thumb{background:#6b675f}
+.sl.untouched input[type=range]::-moz-range-thumb{background:#6b675f}
+
+/* command bar */
+footer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 28%);padding:20px 0 20px}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:#0e0e0ee6;backdrop-filter:blur(8px);padding:6px 6px 6px 6px}
+.cmd .hintk{font:500 11.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:flex;align-items:center;gap:8px}
+.cmd .hintk svg{width:14px;height:14px}
+.cmd .key[hidden]{display:none}
+@media(max-width:560px){.cmd .hintk{display:none}}
+
+/* snapshot */
+.snap{border-top:1px solid var(--ink);margin:28px 0 24px}
+.snap .row{display:grid;grid-template-columns:44px minmax(0,180px) 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.snap .row .n{font:500 12px/1.6 var(--mono);color:var(--mute)}
+.snap h3{margin:0;font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.snap p{margin:0;font:400 26px/1.2 var(--serif)}
+.snap em{font-style:normal;background:var(--lime);color:#0a0a0a;padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:640px){.snap .row{grid-template-columns:36px 1fr}.snap .row p{grid-column:1/-1}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
+.note{font:500 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);min-height:20px}
+.review{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
+.review summary{cursor:pointer;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);min-height:44px;display:flex;align-items:center}
+.review dl{display:grid;gap:10px;margin:12px 0 0}
+.review dt{font-size:13px;color:var(--mute)}
+.review dd{margin:0 0 6px;font-size:15px}
+.review button{background:none;border:0;color:var(--or);font:500 11.5px/1 var(--mono);text-transform:uppercase;padding:0 0 0 8px;min-height:24px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top"><span><b>Brand discovery</b> <span id="who"></span></span><span class="c" id="chn">Welcome</span><span class="r" id="ctr"></span></div>
+    <div class="bars" id="bars"></div>
+  </header>
+  <main><div class="card" id="card"></div></main>
+  <footer>
+    <div class="cmd">
+      <button class="key ghost" id="back" type="button"></button>
+      <span class="hintk" id="hintk"></span>
+      <button class="key" id="next" type="button"></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+{
+/* Optional: paste your Google Apps Script web app URL here to turn on "Send to designer".
+   Works when this file is hosted on your own site (not inside the Claude link). */
+const SUBMIT_URL = '';
+
+/* ---------- pixel icons (bitmap, crisp edges) ---------- */
+const pix = (rows, fill = 'currentColor') => {
+  const w = rows[0].length, h = rows.length; let r = '';
+  rows.forEach((row, y) => { for (let x = 0; x < w; x++) if (row[x] === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; });
+  return `<svg class="px" viewBox="0 0 ${w} ${h}" fill="${fill}" aria-hidden="true">${r}</svg>`;
+};
+const PX = {
+  enter: pix(['........#','........#','..#.....#','.##.....#','#########','.##......','..#......','.........']),
+  send: pix(['#........','###......','#####....','..#####..','....#####','..#####..','#####....','###......','#........']),
+  back: pix(['..#....','.#.....','#######','.#.....','..#....']),
+  down: pix(['....#....','....#....','....#....','..#.#.#..','...###...','....#....','#.......#','#.......#','#########']),
+  copy: pix(['..######','..#....#','###....#','#.#....#','#.######','#....#..','#....#..','######..']),
+  diag: pix(['#......','.#.....','..#...#','...#..#','....#.#','.....##','..#####'])
+};
+
+/* ---------- chapter emblems: flat geometric, rounded, one offset for depth ---------- */
+const D = (b) => `<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+const ICON = {
+  basics: D(`<rect x="12" y="12" width="44" height="44" rx="10" fill="#7c5cff"/><rect x="6" y="6" width="44" height="44" rx="10" fill="#ff5a1f"/><rect x="15" y="18" width="26" height="6" rx="3" fill="#0a0a0a"/><rect x="15" y="30" width="16" height="6" rx="3" fill="#0a0a0a"/>`),
+  purpose: D(`<circle cx="36" cy="36" r="22" fill="#7c5cff"/><circle cx="30" cy="30" r="22" fill="#ff5a1f"/><path d="M30 15l6 15-6 15-6-15z" fill="#0a0a0a"/>`),
+  audience: D(`<circle cx="24" cy="24" r="10" fill="#ff5a1f"/><rect x="8" y="38" width="32" height="18" rx="9" fill="#ff5a1f"/><circle cx="44" cy="22" r="9" fill="#d7ff3c"/><rect x="32" y="34" width="26" height="16" rx="8" fill="#d7ff3c"/>`),
+  position: D(`<circle cx="36" cy="36" r="22" fill="#7c5cff"/><circle cx="30" cy="30" r="22" fill="#ff5a1f"/><circle cx="30" cy="30" r="13" fill="#0a0a0a"/><circle cx="30" cy="30" r="6" fill="#d7ff3c"/>`),
+  personality: D(`<rect x="12" y="12" width="44" height="44" rx="22" fill="#7c5cff"/><rect x="6" y="6" width="44" height="44" rx="22" fill="#ff5a1f"/><rect x="17" y="20" width="6" height="8" rx="3" fill="#0a0a0a"/><rect x="33" y="20" width="6" height="8" rx="3" fill="#0a0a0a"/><path d="M17 34q11 10 22 0" stroke="#0a0a0a" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+  look: D(`<rect x="6" y="24" width="26" height="26" rx="7" fill="#7c5cff"/><circle cx="40" cy="22" r="14" fill="#d7ff3c"/><path d="M34 56l12-20 12 20z" fill="#ff5a1f" stroke="#ff5a1f" stroke-width="5" stroke-linejoin="round"/>`),
+  scope: D(`<rect x="10" y="40" width="46" height="12" rx="6" fill="#7c5cff"/><rect x="10" y="26" width="46" height="12" rx="6" fill="#d7ff3c"/><rect x="10" y="12" width="46" height="12" rx="6" fill="#ff5a1f"/>`)
+};
+
+/* ---------- logo-type illustrations (generic, no real brands) ---------- */
+const L = (b) => `<svg viewBox="0 0 160 96" aria-hidden="true">${b}</svg>`;
+const LOGO = {
+  word: L(`<text x="80" y="58" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="26" fill="#efeae0">northe</text>`),
+  letter: L(`<rect x="52" y="20" width="56" height="56" rx="28" fill="#ff5a1f"/><text x="80" y="58" text-anchor="middle" font-family="Instrument Serif,serif" font-size="32" fill="#0a0a0a">Nk</text>`),
+  symbol: L(`<rect x="62" y="30" width="44" height="44" rx="12" fill="#7c5cff"/><rect x="56" y="24" width="44" height="44" rx="12" fill="#ff5a1f"/><circle cx="78" cy="46" r="9" fill="#0a0a0a"/>`),
+  combo: L(`<circle cx="42" cy="48" r="16" fill="#d7ff3c"/><circle cx="42" cy="48" r="6" fill="#0a0a0a"/><text x="66" y="56" font-family="Inter,sans-serif" font-weight="700" font-size="22" fill="#efeae0">northe</text>`),
+  emblem: L(`<circle cx="80" cy="48" r="34" fill="none" stroke="#efeae0" stroke-width="2"/><circle cx="80" cy="48" r="28" fill="#ff5a1f"/><text x="80" y="46" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="10" fill="#0a0a0a">NORTHE</text><text x="80" y="60" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" fill="#0a0a0a">EST 2026</text>`),
+  mascot: L(`<rect x="56" y="22" width="48" height="56" rx="24" fill="#d7ff3c"/><rect x="68" y="40" width="6" height="8" rx="3" fill="#0a0a0a"/><rect x="86" y="40" width="6" height="8" rx="3" fill="#0a0a0a"/><path d="M70 58q10 8 20 0" stroke="#0a0a0a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="60" y="14" width="10" height="14" rx="5" fill="#7c5cff"/><rect x="90" y="14" width="10" height="14" rx="5" fill="#7c5cff"/>`),
+  abstract: L(`<circle cx="68" cy="48" r="20" fill="#7c5cff"/><rect x="72" y="28" width="34" height="40" rx="12" fill="#ff5a1f" opacity=".9"/>`),
+  dynamic: L(`<rect x="22" y="30" width="36" height="36" rx="10" fill="#ff5a1f"/><circle cx="80" cy="48" r="18" fill="#7c5cff"/><path d="M106 66l16-36 16 36z" fill="#d7ff3c" stroke="#d7ff3c" stroke-width="5" stroke-linejoin="round"/>`)
+};
+
+/* ---------- question data ---------- */
+const CH = [
+  {k:'basics', n:'The basics', why:'Where you are now, and what is prompting this.'},
+  {k:'purpose', n:'Purpose', why:'Why you exist and what you stand for. Every visual decision traces back here.'},
+  {k:'audience', n:'Audience', why:'Who you serve, how they feel before they find you and after.'},
+  {k:'position', n:'Position', why:'Where you sit next to the alternatives, so we design to stand apart.'},
+  {k:'personality', n:'Personality', why:'If your brand were a person, how it would act and sound.'},
+  {k:'look', n:'Look and feel', why:'Your instincts on logo, color and type. No wrong answers, just gut reactions.'},
+  {k:'scope', n:'Project scope', why:'What we are making, by when, and who signs off.'}
+];
+const TRAITS = ['Bold','Warm','Playful','Refined','Rebellious','Calm','Witty','Trustworthy','Energetic','Minimal','Luxurious','Approachable','Expert','Adventurous','Thoughtful','Honest','Quirky','Confident','Nurturing','Visionary'];
+const VALUES = ['Integrity','Craft','Community','Innovation','Simplicity','Sustainability','Inclusivity','Courage','Joy','Excellence','Transparency','Curiosity','Generosity','Freedom','Reliability','Empathy','Heritage','Speed'];
+const Q = [
+  {id:'contact', ch:'basics', tl:'Identity', kind:'contact', q:'First, who are we talking to?', hint:'So your answers stay with your project.'},
+  {id:'oneliner', ch:'basics', tl:'Purpose', kind:'text', q:'What do you do, in one sentence?', hint:'Try: “We help [who] [do what] so they can [result].”', ph:'We help…'},
+  {id:'stage', ch:'basics', tl:'Context', kind:'single', q:'Where is the business today?', opts:[['Just starting','Pre-launch or first year'],['Growing','Customers are coming, the brand is lagging'],['Established','Known, but the look feels dated'],['Reinventing','New direction, new offer or new name']]},
+  {id:'whynow', ch:'basics', tl:'Context', kind:'chips', max:2, q:'Why now? What is prompting this?', hint:'Pick up to 2.', opts:['New business','Outgrown our look','Launching a new product','Reaching a new audience','Raising prices','Standing out from competitors','Name change or merger','Inconsistent materials','Investor or partner pitch','Just feels time']},
+  {id:'existing', ch:'basics', tl:'Context', kind:'chips', max:9, q:'What already exists?', hint:'Tap everything you have today.', opts:['Logo','Color palette','Fonts','Website','Social accounts','Brand guidelines','Packaging','Photography','Nothing yet']},
+  {id:'attach', ch:'basics', tl:'Context', kind:'sliders', q:'How attached are you to what exists?', hint:'Drag to where you sit. Grey means you have not moved it yet.', opts:[['Start fresh','Keep and evolve']]},
+
+  {id:'why', ch:'purpose', tl:'Purpose', kind:'long', q:'Why does the business exist, beyond making money?', hint:'The story you tell when a friend asks why you started.', ph:'Because…'},
+  {id:'future', ch:'purpose', tl:'Purpose', kind:'text', q:'Five years from now, what has changed because of you?', hint:'One line is plenty.', ph:'In five years…'},
+  {id:'values', ch:'purpose', tl:'Values', kind:'chips', max:3, q:'Which three values would you never compromise on?', hint:'Pick 3. Fewer, stronger values make a sharper brand.', opts:VALUES},
+
+  {id:'who', ch:'audience', tl:'Audience', kind:'text', q:'Describe your ideal customer in a sentence.', hint:'A real person you love working with is a great starting point.', ph:'They are…'},
+  {id:'market', ch:'audience', tl:'Audience', kind:'sliders', q:'What kind of customers?', hint:'Rough is fine.', opts:[['Businesses','Individuals'],['Local','Global'],['Budget-minded','Premium buyers']]},
+  {id:'before', ch:'audience', tl:'Transformation', kind:'chips', max:3, q:'Before they find you, your customers feel…', hint:'Pick 3.', opts:['Overwhelmed','Skeptical','Frustrated','Stuck','Unseen','Rushed','Confused','Bored','Anxious','Curious','Hopeful','Underserved','Price-shocked','Let down','Restless']},
+  {id:'after', ch:'audience', tl:'Transformation', kind:'chips', max:3, q:'After working with you, they feel…', hint:'Pick 3. This gap is what the brand promises.', opts:['Confident','Relieved','Inspired','Cared for','Proud','In control','Seen','Excited','Smarter','Safe','Free','Connected','Ahead','Calm','Delighted']},
+  {id:'action', ch:'audience', tl:'Goal', kind:'single', q:'What is the one action you most want them to take?', opts:[['Buy online','Shop or check out'],['Book a call','Enquire or consult'],['Visit in person','Store, studio or venue'],['Sign up','Subscribe or join'],['Follow along','Social or newsletter'],['Recommend us','Word of mouth']]},
+
+  {id:'competitors', ch:'position', tl:'Position', kind:'text', q:'Who else might your customers choose instead?', hint:'Name 2 or 3 competitors or alternatives, comma separated.', ph:'Competitor A, Competitor B'},
+  {id:'benefits', ch:'position', tl:'Promise', kind:'trio', q:'What are the 3 biggest benefits you bring?', hint:'Short phrases. Think of what customers thank you for.', ph:['Benefit 1','Benefit 2','Benefit 3']},
+  {id:'different', ch:'position', tl:'Promise', kind:'text', q:'Finish the sentence: “Unlike the others, we…”', ph:'Unlike the others, we…'},
+  {id:'posmap', ch:'position', tl:'Position', kind:'sliders', q:'Where do you want to sit in the market?', hint:'Where you want to be, not where you are.', opts:[['Accessible','Exclusive'],['Traditional','Innovative'],['Mass appeal','Niche specialist'],['Practical','Aspirational']]},
+
+  {id:'traits', ch:'personality', tl:'Personality', kind:'chips', max:3, q:'Pick the three words that sound most like you.', hint:'Pick 3. Go with your gut.', opts:TRAITS},
+  {id:'tone', ch:'personality', tl:'Personality', kind:'sliders', q:'How does your brand speak?', opts:[['Serious','Playful'],['Friendly','Authoritative'],['Quiet','Loud'],['Classic','Modern']]},
+  {id:'role', ch:'personality', tl:'Personality', kind:'cards', max:1, q:'Which role fits your brand best?', hint:'Pick 1.', opts:[['The Guide','Wise, clear, helps people understand'],['The Caretaker','Protective, generous, supportive'],['The Rebel','Breaks rules, challenges the norm'],['The Explorer','Free, curious, finds new paths'],['The Creator','Imaginative, makes original things'],['The Hero','Brave, pushes people to win'],['The Friend','Down to earth, belongs with everyone'],['The Entertainer','Fun, light, makes people smile'],['The Romantic','Sensual, close, beautiful'],['The Leader','In control, polished, premium'],['The Magician','Transforms, makes the impossible real'],['The Optimist','Honest, simple, wholesome']]},
+
+  {id:'logo', ch:'look', tl:'Expression', kind:'cards', max:2, art:'logo', q:'Which kinds of logo catch your eye?', hint:'Pick up to 2. These are styles, not drafts.', opts:[['Wordmark','Your name, set beautifully','word'],['Lettermark','Initials as a monogram','letter'],['Symbol','A simple mark on its own','symbol'],['Combination','Symbol and name together','combo'],['Emblem','Name held inside a badge','emblem'],['Mascot','A character that represents you','mascot'],['Abstract','Shapes that suggest a feeling','abstract'],['Dynamic system','A mark that changes across uses','dynamic']]},
+  {id:'palette', ch:'look', tl:'Expression', kind:'cards', max:2, art:'palette', q:'Which color moods feel right?', hint:'Pick up to 2.', opts:[['Earth and warmth','',['#7a4a2a','#c98b52','#e8d3b0','#3b3a2f']],['Cool and calm','',['#16324f','#2f6f8f','#9cc5d9','#e6eef2']],['Bold primaries','',['#e63946','#1d4ed8','#ffd60a','#111111']],['Monochrome','',['#000000','#3a3a3a','#9a9a9a','#f5f5f5']],['Soft pastels','',['#f7c6c7','#c9e4de','#c6def1','#faedcb']],['Jewel tones','',['#0b6e4f','#5b2a86','#9e2a2b','#d4a017']],['Electric energy','',['#00e5ff','#ff2d95','#b4ff00','#0a0a0a']],['Natural greens','',['#1f3d2b','#4f7942','#a3b18a','#e9edc9']]]},
+  {id:'avoid', ch:'look', tl:'Expression', kind:'text', q:'Any colors we should avoid?', hint:'Competitor colors, personal dislikes, cultural meanings. Leave blank if none.', ph:'Avoid…'},
+  {id:'type', ch:'look', tl:'Expression', kind:'cards', max:2, art:'type', q:'Which lettering feels like you?', hint:'Pick up to 2. Shown with your name.', opts:[['Classic serif','Bookish, trusted','EB Garamond:500'],['High-contrast serif','Fashion, editorial','Bodoni Moda:500'],['Clean neutral sans','Clear, modern','Inter:600'],['Geometric sans','Precise, design-led','Jost:500'],['Humanist sans','Friendly, warm','Alegreya Sans:500'],['Slab','Sturdy, crafted','Josefin Slab:600'],['Handwritten','Personal, casual','Caveat:600'],['Heavy display','Loud, confident','Archivo Black:400']]},
+  {id:'feel', ch:'look', tl:'Expression', kind:'sliders', q:'Overall visual feel', opts:[['Minimal','Detailed'],['Organic','Geometric'],['Flat','Dimensional'],['Dark','Light']]},
+  {id:'admire', ch:'look', tl:'Expression', kind:'long', q:'Brands you admire, in any industry, and why?', hint:'A sentence each. Paste a Pinterest board or links too.', ph:'I love… because…'},
+
+  {id:'deliver', ch:'scope', tl:'Scope', kind:'chips', max:20, q:'What do you expect us to make?', hint:'Tap all that apply. We will confirm the final list together.', opts:['Logo suite','Color palette','Typography','Brand guidelines','Icon set','Business cards','Stationery','Website design','Social media templates','Packaging','Signage','Merchandise','Pitch deck','Email templates','Photography direction','Brand messaging']},
+  {id:'touch', ch:'scope', tl:'Scope', kind:'chips', max:3, q:'Where will people meet your brand most?', hint:'Pick 3.', opts:['Website','Instagram','TikTok','LinkedIn','Email','In store','Packaging','Print','Events','Vehicles','App','Word of mouth']},
+  {id:'timeline', ch:'scope', tl:'Scope', kind:'single', q:'What timeline are you working to?', opts:[['As soon as possible','Under 4 weeks'],['1 to 2 months','A steady pace'],['2 to 3 months','Room to explore'],['Flexible','Quality over speed']]},
+  {id:'deadline', ch:'scope', tl:'Scope', kind:'date', q:'Is there a hard date we must hit?', hint:'A launch, event or print deadline. Leave blank if none.'},
+  {id:'budget', ch:'scope', tl:'Scope', kind:'single', q:'Which budget range are you planning for?', hint:'This helps shape the scope, not the quality of thinking.', opts:[['Under $2,500',''],['$2,500 to $5,000',''],['$5,000 to $10,000',''],['$10,000 to $25,000',''],['$25,000 or more',''],['Not sure yet','Happy to talk it through']]},
+  {id:'approve', ch:'scope', tl:'Scope', kind:'single', q:'Who signs off on the final design?', opts:[['Just me',''],['Me and a partner',''],['A small team','3 to 5 people'],['A board or committee','']]},
+  {id:'content', ch:'scope', tl:'Scope', kind:'single', q:'Do you have copy and photos ready?', opts:[['Yes, ready to go',''],['Some of it',''],['No, we need help','']]},
+  {id:'success', ch:'scope', tl:'Goal', kind:'long', q:'Six months after launch, what would make this a success?', hint:'More sales, more confidence, a higher price, a team that is proud of it.', ph:'Success looks like…'}
+];
+
+
+/* ---------- step list: chapter intros + questions + finish ---------- */
+const STEPS = [{t:'welcome'}];
+for (const c of CH) { STEPS.push({t:'intro', ch:c.k}); for (const q of Q.filter(x => x.ch === c.k)) STEPS.push({t:'q', q}); }
+STEPS.push({t:'done'});
+const TAGC = ['', 'v', 'o', '', 'v', 'o', ''];
+
+/* ---------- state ---------- */
+const KEY = 'brand-questionnaire-v1';
+let S = {i:0, a:{}};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const card = $('card');
+const pad = n => String(n).padStart(2, '0');
+const biz = () => (S.a.contact && S.a.contact.business) || 'Your Brand';
+const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* ---------- ASCII gradient ---------- */
+const RAMP = ' .·:-=+*#%@';
+let asciiTimer = 0;
+function drawAscii(t){
+  card.querySelectorAll('pre.ascii').forEach(pre => {
+    const cw = 7.25, lh = 12.6;
+    const cols = Math.max(10, Math.floor(pre.clientWidth / cw)), rows = Math.max(4, Math.floor(pre.clientHeight / lh));
+    const seed = +pre.dataset.seed || 0; let out = '';
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const u = x / cols, v = y / rows;
+        let f = 0.55 * u + 0.25 * Math.sin(u * 5 + v * 3 + t * 0.6 + seed) + 0.2 * Math.cos(v * 6 - u * 2 - t * 0.4 + seed);
+        f = Math.max(0, Math.min(0.999, f * 0.9 + 0.1));
+        out += RAMP[Math.floor(f * RAMP.length)];
+      }
+      out += '\n';
+    }
+    pre.textContent = out;
+  });
+}
+function startAscii(){
+  clearInterval(asciiTimer);
+  if (!card.querySelector('pre.ascii')) return;
+  let t = 0; drawAscii(t);
+  if (motionOK) asciiTimer = setInterval(() => { t += 0.12; drawAscii(t); }, 120);
+}
+const asciiRO = new ResizeObserver(() => drawAscii(0));
+
+/* ---------- chrome: top bar, progress, command bar ---------- */
+function chromeUI(){
+  const step = STEPS[S.i];
+  const chIdx = step.t === 'welcome' ? -1 : step.t === 'done' ? CH.length : CH.findIndex(c => c.k === (step.ch || step.q.ch));
+  $('bars').innerHTML = CH.map((c, i) => {
+    let f = 0;
+    if (i < chIdx) f = 1;
+    else if (i === chIdx) {
+      const idxs = STEPS.map((s, j) => (s.ch === c.k || (s.q && s.q.ch === c.k)) ? j : -1).filter(j => j >= 0);
+      f = (idxs.indexOf(S.i) + 1) / idxs.length;
+    }
+    return `<span class="${i < chIdx ? 'done' : ''}" title="${esc(c.n)}"><i style="transform:scaleX(${f})"></i></span>`;
+  }).join('');
+  $('chn').textContent = step.t === 'welcome' ? 'Welcome' : step.t === 'done' ? 'Snapshot' : `${pad(chIdx + 1)} / ${CH[chIdx].n}`;
+  const qn = step.t === 'q' ? Q.indexOf(step.q) + 1 : null;
+  $('ctr').textContent = qn ? `Q ${pad(qn)} / ${Q.length}` : step.t === 'done' ? 'Complete' : `${Q.length} questions`;
+  $('who').textContent = S.a.contact && S.a.contact.business ? '/ ' + S.a.contact.business : '';
+  $('back').innerHTML = `${PX.back}<span>Back</span>`;
+  $('back').style.visibility = S.i === 0 ? 'hidden' : 'visible';
+  const textual = step.t === 'q' && ['text','long','trio','contact','date'].includes(step.q.kind);
+  $('hintk').innerHTML = step.t === 'done' ? '' : `${PX.enter}<span>${step.t === 'q' && step.q.kind === 'long' ? 'Shift + Enter for a new line' : 'Press Enter to continue'}</span>`;
+  $('next').hidden = step.t === 'done' || (textual && step.q.kind !== 'contact' && step.q.kind !== 'trio' && step.q.kind !== 'date');
+}
+function setNextLabel(word){ $('next').innerHTML = `<span>${word}</span>${PX.enter}`; }
+
+/* ---------- screens ---------- */
+function render(){
+  const step = STEPS[S.i];
+  chromeUI();
+  asciiRO.disconnect();
+  let h = '';
+  if (step.t === 'welcome') {
+    setNextLabel('Begin');
+    h = `<div class="hero"><div>
+      <div class="sub"><span class="tag">${PX.diag}Client onboarding</span><span>${new Date().getFullYear()} / Brand discovery</span></div>
+      <h1>Let’s find what makes your brand <em>yours.</em></h1>
+      <p class="lead">Seven short chapters, mostly taps and sliders. There are no wrong answers: your first instinct is usually the most useful one.</p>
+      <ol class="index">
+        <li><span>01</span><span>Takes about 12 minutes</span><span>Time</span></li>
+        <li><span>02</span><span>Skip anything you are unsure of</span><span>Flexible</span></li>
+        <li><span>03</span><span>Saves on this device as you go</span><span>Draft</span></li>
+      </ol></div>
+      <pre class="ascii field" data-seed="1" aria-hidden="true"></pre></div>`;
+  } else if (step.t === 'intro') {
+    const c = CH.find(x => x.k === step.ch), n = CH.indexOf(c);
+    const qs = Q.filter(q => q.ch === c.k).length;
+    setNextLabel('Continue');
+    h = `<pre class="ascii band" data-seed="${n * 1.7}" aria-hidden="true"></pre>
+      <div class="sub">${ICON[c.k].replace('<svg','<svg class="icon"')}<span class="tag ${TAGC[n]}">Chapter ${pad(n + 1)} of ${pad(CH.length)}</span><span>${qs} questions</span></div>
+      <div class="chap"><div class="num">${pad(n + 1)}</div><div><h1>${esc(c.n)}</h1></div></div>
+      <p class="lead">${esc(c.why)}</p>`;
+  } else if (step.t === 'q') {
+    h = renderQ(step.q);
+  } else {
+    h = renderDone();
+  }
+  card.innerHTML = h;
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  if (step.t === 'q') { wire(step.q); updNext(step.q); }
+  if (step.t === 'done') wireDone();
+  card.querySelectorAll('pre.ascii').forEach(p => asciiRO.observe(p));
+  startAscii();
+  const f = card.querySelector('.bar input,.bar textarea,.fields input');
+  if (f && matchMedia('(pointer:fine)').matches) f.focus();
+  window.scrollTo(0, 0);
+}
+
+function enterKey(){ return `<span class="enter"><button type="button" class="key" data-enter>${PX.enter}<span>Enter</span></button></span>`; }
+
+function renderQ(q){
+  const v = S.a[q.id], n = CH.findIndex(c => c.k === q.ch), qn = Q.indexOf(q) + 1;
+  const kindLabel = {text:'Short answer', long:'In your words', chips: q.max >= (q.opts || []).length ? 'Tap all that apply' : `Pick ${q.max}`, single:'Pick one', cards: q.max === 1 ? 'Pick one' : `Pick up to ${q.max}`, sliders:'Slide to place', trio:'Three short answers', contact:'About you', date:'Optional date'}[q.kind];
+  const head = `<div class="sub"><span class="tag ${TAGC[n]}">${pad(n + 1)} ${esc(CH[n].n)}</span><span>Q.${pad(qn)}</span><span>/ ${esc(kindLabel)}</span></div>
+    <h2>${esc(q.q)}</h2>${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : '<div style="height:26px"></div>'}`;
+  let body = '';
+  if (q.kind === 'contact') {
+    const c = v || {};
+    body = `<div class="fields">
+      <label>Your name<input type="text" id="f-name" data-k="name" value="${esc(c.name)}" autocomplete="name"></label>
+      <label>Business or brand name<input type="text" id="f-business" data-k="business" value="${esc(c.business)}" autocomplete="organization"></label>
+      <label>Email<input type="email" id="f-email" data-k="email" value="${esc(c.email)}" autocomplete="email"></label>
+      <label>Website or social handle<input type="text" id="f-web" data-k="web" value="${esc(c.web)}"></label></div>`;
+  } else if (q.kind === 'text') {
+    body = `<div class="bar"><input type="text" id="f-${q.id}" value="${esc(v)}" placeholder="${esc(q.ph)}"><span class="meta" id="meta">Optional</span>${enterKey()}</div>`;
+  } else if (q.kind === 'long') {
+    body = `<div class="bar"><textarea id="f-${q.id}" placeholder="${esc(q.ph)}">${esc(v)}</textarea><span class="meta" id="meta">Optional</span>${enterKey()}</div>`;
+  } else if (q.kind === 'date') {
+    body = `<div class="fields" style="max-width:340px"><label>Date<input type="date" id="f-${q.id}" value="${esc(v)}"></label></div>`;
+  } else if (q.kind === 'trio') {
+    const a = v || ['', '', ''];
+    body = `<div class="fields">${q.ph.map((p, i) => `<label>${pad(i + 1)}<input type="text" id="f-${q.id}-${i}" data-i="${i}" value="${esc(a[i])}" placeholder="${esc(p)}"></label>`).join('')}</div>`;
+  } else if (q.kind === 'chips') {
+    const sel = v || [];
+    body = `<div class="chips ${sel.length >= q.max ? 'full' : ''}" id="chips">${q.opts.map(o => `<button type="button" class="chip" aria-pressed="${sel.includes(o)}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="count" id="count"></div>`;
+  } else if (q.kind === 'single' || q.kind === 'cards') {
+    const sel = q.kind === 'single' ? (v ? [v] : []) : (v || []);
+    const max = q.kind === 'single' ? 1 : q.max;
+    body = `<div class="grid ${q.kind === 'single' ? 'single' : ''} ${max > 1 && sel.length >= max ? 'full' : ''}" id="opts">${q.opts.map((o, i) => {
+      let art = '';
+      if (q.art === 'logo') art = `<div class="art">${LOGO[o[2]]}</div>`;
+      if (q.art === 'palette') art = `<div class="sw">${o[2].map(c => `<i style="background:${c}"></i>`).join('')}</div>`;
+      if (q.art === 'type') { const [fam, w] = o[2].split(':'); art = `<div class="typeart" style="font-family:'${fam}',serif;font-weight:${w}">${esc(biz())}</div>`; }
+      return `<button type="button" class="opt" aria-pressed="${sel.includes(o[0])}" data-v="${esc(o[0])}"><span class="n">${pad(i + 1)}</span>${art}<b>${esc(o[0])}</b>${o[1] ? `<small>${esc(o[1])}</small>` : ''}</button>`;
+    }).join('')}</div>${max > 1 ? '<div class="count" id="count"></div>' : ''}`;
+  } else if (q.kind === 'sliders') {
+    const vals = v || {};
+    body = `<div class="sliders">${q.opts.map((o, i) => {
+      const k = o[0] + ' ↔ ' + o[1], has = k in vals, val = has ? vals[k] : 50;
+      return `<div class="sl ${has ? '' : 'untouched'}"><div class="ends"><span>${esc(o[0])}</span><span>${esc(o[1])}</span></div>
+        <input type="range" min="0" max="100" step="1" id="f-${q.id}-${i}" data-k="${esc(k)}" value="${val}" aria-label="${esc(k)}">
+        <div class="read">${has ? esc(lean(val, o[0], o[1])) : 'Not set'}</div></div>`;
+    }).join('')}</div>`;
+  }
+  return head + body;
+}
+
+function lean(v, l, r){
+  if (v >= 44 && v <= 56) return 'Balanced';
+  const side = v < 50 ? l : r, d = Math.abs(v - 50);
+  return (d > 35 ? 'Strongly ' : d > 18 ? 'Clearly ' : 'Leans ') + side;
+}
+function filled(q){
+  const v = S.a[q.id];
+  if (v == null) return false;
+  if (Array.isArray(v)) return v.some(x => String(x).trim());
+  if (typeof v === 'object') return Object.values(v).some(x => String(x).trim());
+  return String(v).trim() !== '';
+}
+function updNext(q){
+  const w = filled(q) ? 'Next' : 'Skip';
+  setNextLabel(w);
+  const e = card.querySelector('[data-enter] span'); if (e) e.textContent = filled(q) ? 'Enter' : 'Skip';
+  const m = $('meta'); if (m) m.textContent = filled(q) ? 'Saved' : 'Optional';
+}
+function countText(q, n){
+  const el = $('count'); if (!el) return;
+  if (q.max >= q.opts.length) { el.innerHTML = n ? `<b>${pad(n)}</b> selected` : ''; return; }
+  el.innerHTML = n >= q.max ? `<b>${pad(n)} / ${pad(q.max)}</b> chosen. Tap one to swap it out.` : `<b>${pad(n)} / ${pad(q.max)}</b> selected`;
+}
+
+function wire(q){
+  const set = (val) => { S.a[q.id] = val; persist(); updNext(q); };
+  const ek = card.querySelector('[data-enter]'); if (ek) ek.addEventListener('click', () => go(1));
+  if (q.kind === 'contact') {
+    card.querySelectorAll('input').forEach(e => e.addEventListener('input', () => { const c = {...(S.a.contact || {})}; c[e.dataset.k] = e.value; set(c); $('who').textContent = c.business ? '/ ' + c.business : ''; }));
+  } else if (['text','long','date'].includes(q.kind)) {
+    const e = $('f-' + q.id); e.addEventListener('input', () => set(e.value));
+  } else if (q.kind === 'trio') {
+    card.querySelectorAll('input').forEach(e => e.addEventListener('input', () => { const a = [...(S.a[q.id] || ['', '', ''])]; a[+e.dataset.i] = e.value; set(a); }));
+  } else if (q.kind === 'chips' || q.kind === 'cards' || q.kind === 'single') {
+    const box = card.querySelector('#chips,#opts');
+    const max = q.kind === 'single' ? 1 : q.max;
+    const cur = () => q.kind === 'single' ? (S.a[q.id] ? [S.a[q.id]] : []) : [...(S.a[q.id] || [])];
+    countText(q, cur().length);
+    box.addEventListener('click', ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      let sel = cur(); const val = b.dataset.v;
+      if (sel.includes(val)) sel = sel.filter(x => x !== val);
+      else if (max === 1) sel = [val];
+      else if (sel.length < max) sel.push(val);
+      else return;
+      box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', sel.includes(x.dataset.v)));
+      box.classList.toggle('full', max > 1 && sel.length >= max);
+      countText(q, sel.length);
+      set(q.kind === 'single' ? (sel[0] || '') : sel);
+      if (max === 1 && sel.length) setTimeout(() => { if (STEPS[S.i].q === q) go(1); }, 320);
+    });
+  } else if (q.kind === 'sliders') {
+    card.querySelectorAll('input[type=range]').forEach(e => e.addEventListener('input', () => {
+      const vals = {...(S.a[q.id] || {})}; vals[e.dataset.k] = +e.value;
+      const [l, r] = e.dataset.k.split(' ↔ ');
+      const row = e.closest('.sl'); row.classList.remove('untouched'); row.querySelector('.read').textContent = lean(+e.value, l, r);
+      set(vals);
+    }));
+  }
+}
+
+/* ---------- snapshot: the throughlines, stitched into sentences ---------- */
+const list = a => { a = (a || []).filter(Boolean); return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+const lc = a => (a || []).map(x => x.toLowerCase());
+const cap = s => s.replace(/^./, c => c.toUpperCase());
+function sliderLeans(id){
+  const v = S.a[id] || {};
+  return Object.entries(v).map(([k, n]) => { const [l, r] = k.split(' ↔ '); const t = lean(n, l, r); return t === 'Balanced' ? '' : t.replace(/^(Strongly|Clearly|Leans) /, '').toLowerCase(); }).filter(Boolean);
+}
+function snapshot(){
+  const a = S.a, name = biz(), rows = [];
+  const traits = lc(a.traits), vals = lc(a.values);
+  rows.push(['Who you are', `${esc(name)} is ${traits.length ? `<em>${esc(list(traits))}</em>` : 'a brand still finding its voice'}${a.role && a.role.length ? `, playing <em>${esc(a.role[0].toLowerCase())}</em>` : ''}${vals.length ? `, built on <em>${esc(list(vals))}</em>` : ''}.`]);
+  const hasB = a.before && a.before.length, hasA = a.after && a.after.length;
+  if (a.who || hasB || hasA)
+    rows.push(['Who it is for', `${a.who ? esc(a.who.trim().replace(/[.!]?$/, '.')) + ' ' : ''}${hasB ? `They arrive feeling <em>${esc(list(lc(a.before)))}</em>` : ''}${hasA ? `${hasB ? ' and' : 'They'} leave feeling <em>${esc(list(lc(a.after)))}</em>` : ''}${hasB || hasA ? '.' : ''}`]);
+  const pos = sliderLeans('posmap');
+  if (a.different || pos.length) rows.push(['Where it stands', `${pos.length ? `<em>${esc(cap(list(pos)))}</em>. ` : ''}${a.different ? esc(a.different) : ''}`]);
+  const look = [];
+  if (a.logo && a.logo.length) look.push(`a <em>${esc(list(lc(a.logo)))}</em> logo`);
+  if (a.palette && a.palette.length) look.push(`<em>${esc(list(lc(a.palette)))}</em> color`);
+  if (a.type && a.type.length) look.push(`<em>${esc(list(lc(a.type)))}</em> lettering`);
+  const feel = sliderLeans('feel');
+  if (look.length || feel.length) rows.push(['How it could look', `${feel.length ? `${esc(cap(list(feel)))}, with ` : 'Starting from '}${list(look) || 'an open brief'}.`]);
+  const sc = [];
+  if (a.deliver && a.deliver.length) sc.push(`${a.deliver.length} deliverables`);
+  if (a.timeline) sc.push(esc(a.timeline.toLowerCase()));
+  if (a.deadline) sc.push('hard date ' + esc(a.deadline));
+  if (a.budget) sc.push(esc(a.budget));
+  if (sc.length) rows.push(['The project', esc(cap(sc.join(' · ')))]);
+  return rows;
+}
+function renderDone(){
+  const rows = snapshot();
+  const rev = Q.map(q => `<dt>${esc(q.q)}<button type="button" data-goto="${q.id}">Edit</button></dt><dd>${esc(answerText(q).join('; ') || '—')}</dd>`).join('');
+  const canSend = !!SUBMIT_URL && !(window.claude && window.claude.use);
+  return `<pre class="ascii band" data-seed="4" aria-hidden="true"></pre>
+    <div class="sub"><span class="tag">${PX.diag}Complete</span><span>${esc(biz())} / Brand snapshot</span></div>
+    <h1>Here’s your brand, <em>in a nutshell.</em></h1>
+    <p class="lead">This is the thread we will pull on together. It is a starting point, not a verdict, so expect it to sharpen as we go.</p>
+    <div class="snap">${rows.map((r, i) => `<div class="row"><span class="n">${pad(i + 1)}</span><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('')}</div>
+    <div class="actions">${canSend ? `<button class="key" type="button" id="send">${PX.send}<span>Send to designer</span></button>` : ''}
+      <button class="key ${canSend ? 'alt' : ''}" type="button" id="xlsx">${PX.down}<span>Download .xlsx</span></button>
+      <button class="key ghost" type="button" id="copy">${PX.copy}<span>Copy answers</span></button></div>
+    <div class="note" id="note">${canSend ? 'Send delivers your answers straight to your designer. Download keeps a copy for you.' : 'The file opens in Excel and Numbers. Please send it back to your designer.'}</div>
+    <details class="review"><summary>Review or change your answers</summary><dl>${rev}</dl></details>`;
+}
+
+/* ---------- answers as rows (shared by export, copy, review) ---------- */
+function answerText(q){
+  const v = S.a[q.id];
+  if (v == null) return [];
+  if (q.kind === 'contact') return ['name','business','email','web'].map(k => v[k] ? `${{name:'Name',business:'Business',email:'Email',web:'Web'}[k]}: ${v[k]}` : '').filter(Boolean);
+  if (q.kind === 'sliders') return Object.entries(v).map(([k, n]) => { const [l, r] = k.split(' ↔ '); return `${k}: ${n}/100 (${lean(n, l, r)})`; });
+  if (Array.isArray(v)) return v.filter(x => String(x).trim());
+  return String(v).trim() ? [String(v)] : [];
+}
+function rowsForExport(){
+  const out = [['Chapter','Throughline','Question','Answer','Value (0 to 100)']];
+  for (const q of Q) {
+    const chn = CH.find(c => c.k === q.ch).n, v = S.a[q.id];
+    if (q.kind === 'sliders') {
+      for (const o of q.opts) { const k = o[0] + ' ↔ ' + o[1], n = v && k in v ? v[k] : null;
+        out.push([chn, q.tl, `${q.q} (${k})`, n == null ? '' : lean(n, o[0], o[1]), n == null ? '' : n]); }
+    } else if (q.kind === 'contact') {
+      const c = v || {};
+      [['name','Name'],['business','Business'],['email','Email'],['web','Website or social']].forEach(([k, t]) => out.push([chn, q.tl, t, c[k] || '', '']));
+    } else out.push([chn, q.tl, q.q, answerText(q).join(', '), '']);
+  }
+  return out;
+}
+function snapshotRows(){
+  const tmp = document.createElement('div');
+  return [['Throughline','Summary']].concat(snapshot().map(r => { tmp.innerHTML = r[1]; return [r[0], tmp.textContent]; }));
+}
+
+/* ---------- tiny .xlsx writer (stored zip, no library) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x5A21, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nb.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x5A21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const cdSize = central.reduce((s, p) => s + p.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const xe = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+const colName = i => String.fromCharCode(65 + i);
+function sheet(rows, widths){
+  const body = rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
+    const ref = colName(ci) + (ri + 1), s = ri === 0 ? ' s="1"' : ' s="2"';
+    return typeof v === 'number' ? `<c r="${ref}"${s}><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData></worksheet>`;
+}
+function workbook(){
+  const ns = 'http://schemas.openxmlformats.org/';
+  return zip([
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Answers" sheetId="1" r:id="rId1"/><sheet name="Snapshot" sheetId="2" r:id="rId2"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="12"/><name val="Helvetica Neue"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Helvetica Neue"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A0A0A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', sheet(rowsForExport(), [16, 16, 60, 60, 16])],
+    ['xl/worksheets/sheet2.xml', sheet(snapshotRows(), [22, 100])]
+  ]);
+}
+const fname = () => (biz() === 'Your Brand' ? 'client' : biz()).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '-brand-questionnaire.xlsx';
+const toB64 = async blob => { const b = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+
+function wireDone(){
+  const note = $('note');
+  const sendBtn = $('send');
+  if (sendBtn) sendBtn.addEventListener('click', async () => {
+    sendBtn.disabled = true; note.textContent = 'Sending…';
+    try {
+      const c = S.a.contact || {};
+      const r = await fetch(SUBMIT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({filename: fname(), name: c.name || '', business: c.business || '', email: c.email || '', file: await toB64(workbook())})});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) throw new Error(j.error || r.status);
+      note.textContent = 'Sent. Your designer has your answers. Thank you.';
+      sendBtn.querySelector('span').textContent = 'Sent';
+    } catch(e) {
+      sendBtn.disabled = false;
+      note.textContent = 'Could not send. Download the file and email it to your designer instead.';
+    }
+  });
+  $('xlsx').addEventListener('click', async () => {
+    const blob = workbook();
+    let dl;
+    try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : undefined; } catch(e) { dl = null; }
+    if (dl) {
+      try { await dl.save({filename: fname(), data: blob}); note.textContent = 'Saved. Please send the file back to your designer.'; }
+      catch(e) { note.textContent = e && e.code === 'declined' ? 'Download cancelled. Try again, or use Copy answers.' : 'Download is not available here. Use Copy answers and paste into Excel or Numbers.'; }
+    } else if (dl === undefined) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname();
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      note.textContent = 'Downloaded. Please send the file back to your designer.';
+    } else {
+      note.textContent = 'Download is not available in this view. Use Copy answers and paste into Excel or Numbers.';
+    }
+  });
+  $('copy').addEventListener('click', async () => {
+    const tsv = rowsForExport().map(r => r.map(c => String(c).replace(/[\t\n]+/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); note.textContent = 'Copied. Paste into a blank Excel or Numbers sheet, or into an email.'; }
+    catch(e) { note.textContent = 'Copy was blocked by the browser. Open the review list below and copy it instead.'; }
+  });
+  card.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => { S.i = STEPS.findIndex(s => s.q && s.q.id === b.dataset.goto); persist(); render(); }));
+}
+
+/* ---------- navigation ---------- */
+function go(d){
+  S.i = Math.max(0, Math.min(STEPS.length - 1, S.i + d));
+  persist(); render();
+}
+$('next').addEventListener('click', () => go(1));
+$('back').addEventListener('click', () => go(-1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !(e.target instanceof HTMLButtonElement) && STEPS[S.i].t !== 'done') { e.preventDefault(); go(1); }
+});
+
+/* ---------- boot: restore from live reload, else this device's draft ---------- */
+function start(data){
+  if (data && data.a) S = data;
+  else { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.a) S = s; } catch(e) {} }
+  if (!(S.i >= 0 && S.i < STEPS.length)) S.i = 0;
+  render();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>
